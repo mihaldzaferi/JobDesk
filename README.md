@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# JobDesk
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An inbox that puts the email you need to answer first.
 
-## Get started
+JobDesk connects to Gmail, uses AI to work out which emails need an answer and by when, and sorts the inbox by importance. An email can be turned into a task with a deadline and a priority.
 
-1. Install dependencies
+<p>
+  <img src="https://mihaldzaferi.github.io/jd-inbox.jpg" width="30%" alt="Inbox sorted by importance">
+  <img src="https://mihaldzaferi.github.io/jd-dashboard.jpg" width="30%" alt="Dashboard with open tasks">
+  <img src="https://mihaldzaferi.github.io/jd-tasks.jpg" width="30%" alt="Task list with priorities and deadlines">
+</p>
 
-   ```bash
-   npm install
-   ```
+*Shown with sample emails.*
 
-2. Start the app
+## How the sorting works
 
-   ```bash
-   npx expo start
-   ```
+1. `sync-inbox` fetches the 25 latest emails from Gmail and stores the new ones.
+2. `analyze-emails` sends the subject, sender and preview text to Claude Haiku. It returns a deadline if there is one, an urgency score from 0 to 100, a category, and whether the email needs an answer. The full email is never sent.
+3. The app calculates the order itself in [`lib/priority.ts`](lib/priority.ts): 60% deadline and 40% urgency. Emails that don't need an answer get half the score.
 
-In the output, you'll find options to open the app in a
+## Built with
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **App:** Expo, React Native, TypeScript, Expo Router
+- **Backend:** Supabase (auth, Postgres, edge functions)
+- **Integrations:** Gmail API with Google OAuth (read-only), Anthropic API
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env   # add your Supabase URL and anon key
+npx expo start --web
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+The database, Google sign-in and AI sorting need some setup first. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase project, then follow [SETUP.md](SETUP.md). Signing in with Google on a phone needs a development build, since it doesn't work in Expo Go.
 
-### Other setup steps
+## Status
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+A working app and a personal project. It isn't in the app stores.
 
-## Learn more
+## License
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+MIT
